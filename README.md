@@ -31,6 +31,16 @@ uv run ruff check .     # lint
 
    Options: `--cmap` takes any matplotlib colormap name. `--vmin` and `--vmax` fix the color scale. `--no-labels` hides the tank names and values.
 
+### Examples
+
+| Output | Input | Command options |
+|---|---|---|
+| [`data/examples/temperature.png`](data/examples/temperature.png) | `examples/example_values.csv` (every tank) | `--cmap coolwarm` |
+| [`data/examples/la_jolla_counts.png`](data/examples/la_jolla_counts.png) | `examples/la_jolla_counts.csv` (some tanks only) | `--cmap viridis` |
+| [`data/examples/temperature_no_labels.png`](data/examples/temperature_no_labels.png) | `examples/example_values.csv` | `--cmap magma --vmin 5 --vmax 30 --no-labels` |
+
+The values in the example CSVs are made up.
+
 A tank name that doesn't match is an error, and the message lists every valid name.
 
 ### Tank names
