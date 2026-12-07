@@ -23,7 +23,7 @@ DATA = Path(__file__).resolve().parents[2] / "data"
 TANKS = DATA / "tanks.json"
 MAP = Image.open(DATA / "map_blank.png").convert("RGB")
 SHADOW_OFFSET = (7, 7)
-LABEL_STYLE = {"ha": "center", "path_effects": [patheffects.withStroke(linewidth=1.5, foreground="white")]}
+LABEL_STYLE = {"ha": "center", "path_effects": [patheffects.withStroke(linewidth=0.75, foreground="white")]}
 
 
 def load_tanks(path=TANKS):
