@@ -1,36 +1,62 @@
-# {Project Name}
+# Birch Aquarium Map Heatmaps
 
-One-sentence description of what this project does.
-
-## Starting a New Project
-
-This template is set up for ticket-driven work with Claude.
-
-### With Claude Code (CLI)
-1. Clone or copy this template into a new repo.
-2. Edit `README.md` (this file) with the project name and description.
-3. Fill in `TICKETS.md` with the initial backlog.
-4. Fill in the placeholders in `.claude/agents/` once the stack is chosen — see `.claude/agents/README.md`.
-5. Run `claude` in the project root.
-6. Ask Claude to read `CLAUDE.md` and start on `T1`.
-
-### With Claude (web / cowork)
-1. Share `CLAUDE.md` and `TICKETS.md` with the agent.
-2. Reference the active ticket by ID (e.g. `T1`).
-3. Approve the plan, then let Claude implement following the workflow.
-
-## Layout
-- `CLAUDE.md` — agent rules, principles, workflow, formats
-- `TICKETS.md` — ticket backlog (open + done)
-- `README.md` — this file
-- `.claude/agents/` — six-agent pipeline (team-lead, planner, SWE, QA, deployer, diagnostics)
+Colors each tank on the Birch Aquarium map by a value you supply, such as temperature, salinity or a count.
 
 ## Setup
 
-<!-- Replace with real build/test commands once the stack is chosen. -->
+Requires [uv](https://docs.astral.sh/uv/).
 
 ```sh
-# install
-# build
-# test
+uv sync                 # install
+uv run pytest           # test
+uv run ruff check .     # lint
 ```
+
+## Make a heatmap
+
+1. Write a CSV with a `tank` and a `value` column. Each tank may appear only once. Tanks you leave out stay uncolored.
+
+   ```csv
+   tank,value
+   1,18.2
+   Coral Reef,25.9
+   Boreal Jewel 1,9.8
+   ```
+
+2. Render it:
+
+   ```sh
+   uv run birchmap examples/example_values.csv -o heatmap.png --title "Water temperature (°C)" --cmap coolwarm
+   ```
+
+   Options: `--cmap` takes any matplotlib colormap name. `--vmin` and `--vmax` fix the color scale. `--no-labels` hides the tank names and values.
+
+A tank name that doesn't match is an error, and the message lists every valid name.
+
+### Tank names
+
+`1` `2` `3` `4` `5` `6` `7` `8` `9a` `9b` `9c` `15` `16` `17` `18` `19` (Kelp Tank) `22` `23` `24` `25` `29` `30`
+`Skinks` `Mangrove` `Coral Reef` `Tropical Jewels` `Boreal Jewel 1` `Boreal Jewel 2` `Boreal Jewel 3`
+`GPO Habitat` `Pier Piling` `Pier Cylinder` `Open Ocean`
+
+## From Python
+
+```python
+from birchmap import MAP, build_mask, load_tanks, plot_heatmap
+
+fig = plot_heatmap({"1": 18.2, "Coral Reef": 25.9}, title="Temp", cmap="coolwarm")
+fig.savefig("heatmap.png")
+
+tanks = load_tanks()
+mask = build_mask(tanks, MAP.size)  # 2-D array: 0 = not a tank, i + 1 = list(tanks)[i]
+```
+
+## Data
+
+- `data/map_blank.png`: the base map, with no labels.
+- `data/map_annotated.png`: the labeled reference map, with the life-support system legend.
+- `data/tanks.json`: one polygon per tank, `{"name": [[x, y], ...]}`, in `map_blank.png` pixel coordinates. To fix or add a tank, edit its polygon here. Pixel `(x, y)` in `map_annotated.png` is `(x - 60, y - 77)` in `map_blank.png`.
+
+Most outlines were traced by flood-filling the tank colors. These were drawn by hand and are approximate:
+- `8` and `9a` share one band on the map with no visible boundary. They are split across the middle of the band.
+- `Boreal Jewel 1`, `2` and `3` split their strip into equal thirds, numbered 1 to 3 from the end nearest 9c (top right) to the bottom left.

@@ -1,0 +1,19 @@
+[project]
+name = "birchmap"
+version = "0.1.0"
+description = "Tank masks and heatmaps on the Birch Aquarium map"
+requires-python = ">=3.11"
+dependencies = ["matplotlib", "numpy", "pillow"]
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+birchmap = "birchmap:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 120
