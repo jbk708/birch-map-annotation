@@ -26,20 +26,22 @@ uv run ruff check .     # lint
 2. Render it:
 
    ```sh
-   uv run birchmap examples/example_values.csv -o heatmap.png --title "Water temperature (°C)" --cmap coolwarm
+   uv run birchmap data/examples/temperature.csv -o heatmap.png --title "Water temperature (°C)" --cmap coolwarm
    ```
 
    Options: `--cmap` takes any matplotlib colormap name. `--vmin` and `--vmax` fix the color scale. `--no-labels` hides the tank names and values.
 
 ### Examples
 
-| Output | Input | Command options |
-|---|---|---|
-| [`data/examples/temperature.png`](data/examples/temperature.png) | `examples/example_values.csv` (every tank) | `--cmap coolwarm` |
-| [`data/examples/la_jolla_counts.png`](data/examples/la_jolla_counts.png) | `examples/la_jolla_counts.csv` (some tanks only) | `--cmap viridis` |
-| [`data/examples/temperature_no_labels.png`](data/examples/temperature_no_labels.png) | `examples/example_values.csv` | `--cmap magma --vmin 5 --vmax 30 --no-labels` |
+`data/examples/` holds each example's input CSV next to the image it produces. The values are made up. To regenerate the images:
 
-The values in the example CSVs are made up.
+```sh
+uv run birchmap data/examples/temperature.csv -o data/examples/temperature.png --title "Water temperature (°C)" --cmap coolwarm
+uv run birchmap data/examples/la_jolla_counts.csv -o data/examples/la_jolla_counts.png --title "Fish count, La Jolla system" --cmap viridis
+uv run birchmap data/examples/temperature.csv -o data/examples/temperature_no_labels.png --title "Water temperature (°C), fixed 5–30 scale" --cmap magma --vmin 5 --vmax 30 --no-labels
+```
+
+`la_jolla_counts.csv` covers only some tanks, so the rest keep their normal map colors.
 
 A tank name that doesn't match is an error, and the message lists every valid name.
 
