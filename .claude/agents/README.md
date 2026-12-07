@@ -2,7 +2,7 @@
 
 ## Mission
 
-Six agents form the development pipeline: a Planner/SWE adversarial loop reconciles every non-trivial implementation plan before code is touched, with an explicit user-approval checkpoint, followed by QA gates and a dedicated Deployer. A read-only diagnostics agent is available independently for production troubleshooting.
+Five agents form the development pipeline: a Planner/SWE adversarial loop reconciles every non-trivial implementation plan before code is touched, with an explicit user-approval checkpoint, followed by QA gates and a dedicated Deployer.
 
 ## The Team
 
@@ -13,7 +13,6 @@ Six agents form the development pipeline: a Planner/SWE adversarial loop reconci
 | [`SWE.md`](SWE.md) | Sonnet | Full | Adversarially reviews the plan, then implements it once approved |
 | [`QA.md`](QA.md) | Sonnet | Full | Runs `/code-review`, full test suite, linters |
 | [`deployer.md`](deployer.md) | Sonnet | Full | Ships to the target environment; owns Deploy Discipline |
-| [`diagnostics.md`](diagnostics.md) | Sonnet | Read-only | Production diagnostics only, never mutates |
 
 ## Pipeline Flow
 
@@ -26,21 +25,17 @@ Six agents form the development pipeline: a Planner/SWE adversarial loop reconci
 7. Team Lead confirms the PR checklist.
 8. Deployer ships, with a two-failed-attempt circuit breaker.
 
-`diagnostics` sits outside this flow — invoke it directly whenever you need to check the live environment's actual state.
-
 ## Trigger Threshold
 
 Single-line/typo/comment fixes skip the pipeline entirely — just make the change. Anything touching more than one file, or any file with real invariants (schemas, migrations, config, CI, deploy manifests, secrets), goes through the full Team Lead → Planner ⇄ SWE → user go-ahead → SWE implements → QA → Deployer flow.
 
-## Adapting This Pipeline To Your Project
+## Project Specifics
 
-These agents ship generic. Before relying on them, fill in the project specifics:
+The project specifics are filled in:
 
-- **`QA.md`** — replace the `{TEST_COMMAND}` and `{LINT_COMMANDS}` placeholders with the real commands from `README.md` Setup. Keep them identical to what CI runs.
-- **`deployer.md`** — replace `{DEPLOY_COMMANDS}` with the real release path, and record the rollback procedure.
-- **`diagnostics.md`** — replace `{ACCESS_PATTERN}` with how you reach the live environment, and fill the Memory section with hostnames, health endpoints, and expected service state.
+- **`QA.md`** runs the test and lint commands from `README.md` Setup.
+- **`deployer.md`** releases by pushing to `main`; there is no server. The template's `diagnostics.md` was removed because there is no live environment to inspect.
 - **Every agent** — the `## Memory` section is where durable, hard-won project facts accumulate. Write a fact there the first time it bites you; that is what keeps the pipeline from relearning the same footgun.
-- If the project has no deploy target, delete `deployer.md` and `diagnostics.md` and drop steps 7–8 from the flow.
 
 ## Frontmatter Convention
 

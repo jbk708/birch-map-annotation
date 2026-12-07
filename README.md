@@ -2,6 +2,8 @@
 
 Colors each tank on the Birch Aquarium map by a value you supply, such as temperature, salinity or a count.
 
+![Water temperature heatmap](data/examples/temperature.png)
+
 ## Setup
 
 Requires [uv](https://docs.astral.sh/uv/).
@@ -9,7 +11,7 @@ Requires [uv](https://docs.astral.sh/uv/).
 ```sh
 uv sync                 # install
 uv run pytest           # test
-uv run ruff check .     # lint
+uv run ruff check . && uv run ruff format --check .   # lint
 ```
 
 ## Make a heatmap
@@ -41,7 +43,13 @@ uv run birchmap data/examples/la_jolla_counts.csv -o data/examples/la_jolla_coun
 uv run birchmap data/examples/temperature.csv -o data/examples/temperature_no_labels.png --title "Water temperature (°C), fixed 5–30 scale" --cmap magma --vmin 5 --vmax 30 --no-labels
 ```
 
-`la_jolla_counts.csv` covers only some tanks, so the rest keep their normal map colors.
+`la_jolla_counts.csv` covers only some tanks, so the rest keep their normal map colors:
+
+![La Jolla fish count heatmap](data/examples/la_jolla_counts.png)
+
+With a fixed color scale and no labels:
+
+![Temperature heatmap without labels](data/examples/temperature_no_labels.png)
 
 A tank name that doesn't match is an error, and the message lists every valid name.
 

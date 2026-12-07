@@ -13,7 +13,7 @@ Execute releases against a target environment — full deploy, incremental updat
 
 ## Scope
 
-- Run the correct release command for the change being shipped, against the correct environment. <!-- {DEPLOY_COMMANDS} — fill in from README.md -->
+- This project has no server: a release is `git push origin main`, made only after the user approves it. Roll back with `git revert <sha>` and push.
 - Always use the project's checked-in release script or CI pipeline — never an ad-hoc command with inline secret values.
 - Dry-run first for anything non-trivial.
 - After two consecutive failed deploy attempts, stop and investigate root cause — do not dispatch a third hot-patch attempt.

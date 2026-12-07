@@ -1,4 +1,26 @@
-# Project Template
+# Birch Aquarium Map Heatmaps
+
+Renders per-tank values as a heatmap on the Birch Aquarium map. `README.md` is the user-facing guide; the Usage section below is what an agent working in the repo needs.
+
+## Usage
+
+```sh
+uv sync                                              # install
+uv run birchmap values.csv -o heatmap.png --title "…" --cmap coolwarm
+uv run pytest                                        # test
+uv run ruff check . && uv run ruff format --check .  # lint
+```
+
+- **Input:** a CSV with `tank,value` columns, one row per tank. Tanks left out stay uncolored. An unknown or duplicate tank name is an error.
+- **CLI options:** `-o` output path, `--title`, `--cmap` (any matplotlib colormap), `--vmin`/`--vmax` to fix the color scale, `--no-labels`.
+- **Python API** (`src/birchmap/__init__.py`): `load_tanks()`, `build_mask(tanks, MAP.size)` returns a label image (0 = background, i + 1 = the i-th tank in `tanks.json` order), `read_values(csv)`, `plot_heatmap(values, ...)` returns a matplotlib figure.
+
+### Data
+
+- `data/map_blank.png` is the base map every coordinate refers to. `data/map_annotated.png` is the labeled reference with the life-support system legend; its pixel `(x, y)` is `(x - 60, y - 77)` on the blank map.
+- `data/tanks.json` holds one entry per tank: `{"name": {"label": [x, y], "outline": [[x, y], ...]}}`. Edit an `outline` to fix a tank's shape and a `label` to move its label. A label point outside its outline gets a leader line to the tank, which is how small tanks (Skinks, 9b, 9c, 29, 30, Boreal Jewels) are labeled.
+- Outlines are hand-tidied polygons with straight edges that reach each tank's drawn border. Keep new outlines in that style rather than tracing pixel-level edges. Approximate by design: the 8/9a split and the Boreal Jewel 1–3 thirds.
+- `data/examples/` pairs each example CSV with the image it produces. After any change to rendering or `tanks.json`, regenerate them with the commands in `README.md` under Examples, and look at the output.
 
 ## Principles
 
@@ -27,11 +49,11 @@
 
 ## Agents
 
-A six-agent pipeline lives in `.claude/agents/` — see [`.claude/agents/README.md`](.claude/agents/README.md) for the roster, flow, and trigger threshold.
+A five-agent pipeline lives in `.claude/agents/` — see [`.claude/agents/README.md`](.claude/agents/README.md) for the roster, flow, and trigger threshold.
 
 Start with `team-lead` for any change broader than a single-line fix. It dispatches Planner ⇄ SWE to reconcile a plan, blocks on your explicit go-ahead, then runs SWE → QA → Deployer.
 
-The agents ship generic. Fill in the `{TEST_COMMAND}`, `{LINT_COMMANDS}`, `{DEPLOY_COMMANDS}`, and `{ACCESS_PATTERN}` placeholders once the stack is chosen, and grow each agent's `## Memory` section as the project teaches you things.
+Grow each agent's `## Memory` section as the project teaches you things.
 
 ## Workflow (One Ticket Per PR)
 
