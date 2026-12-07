@@ -23,7 +23,7 @@ DATA = Path(__file__).resolve().parents[2] / "data"
 TANKS = DATA / "tanks.json"
 MAP = Image.open(DATA / "map_blank.png").convert("RGB")
 SHADOW_OFFSET = (7, 7)
-LABEL_STYLE = {"ha": "center", "path_effects": [patheffects.withStroke(linewidth=3, foreground="white")]}
+LABEL_STYLE = {"ha": "center", "path_effects": [patheffects.withStroke(linewidth=1.5, foreground="white")]}
 
 
 def load_tanks(path=TANKS):
@@ -63,7 +63,7 @@ def draw_label(ax, name, value, tank):
         leader = {"arrowstyle": "-", "color": "#333333", "lw": 0.6, "shrinkB": 0}
     tank_center = np.mean(tank["outline"], axis=0)
     ax.annotate(name, tank_center, (x, y), arrowprops=leader, **LABEL_STYLE, weight="bold", fontsize=6.5, va="bottom")
-    ax.text(x, y, f"{value:g}", **LABEL_STYLE, fontsize=6, va="top")
+    ax.annotate(f"{value:g}", (x, y), (0, -2), textcoords="offset points", **LABEL_STYLE, fontsize=6, va="top")
 
 
 def plot_heatmap(values, title="", cmap="viridis", vmin=None, vmax=None, labels=True, tanks_path=TANKS):
