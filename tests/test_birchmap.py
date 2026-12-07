@@ -4,15 +4,14 @@ import pytest
 from birchmap import (
     MAP,
     build_mask,
-    color_overlay,
     load_tanks,
     plot_heatmap,
     read_values,
 )
 
 SQUARES = {
-    "a": [(0, 0), (4, 0), (4, 4), (0, 4)],
-    "b": [(6, 6), (9, 6), (9, 9), (6, 9)],
+    "a": {"label": (2, 2), "outline": [(0, 0), (4, 0), (4, 4), (0, 4)]},
+    "b": {"label": (7, 7), "outline": [(6, 6), (9, 6), (9, 9), (6, 9)]},
 }
 
 
@@ -43,12 +42,10 @@ def test_read_values_rejects_duplicate_tank(tmp_path):
         read_values(csv)
 
 
-def test_color_overlay_colors_only_tanks_with_values():
-    mask = build_mask(SQUARES, (10, 10))
-    rgba = color_overlay(mask, list(SQUARES), {"a": 1.0}, "viridis", (0, 1))
-    assert rgba[2, 2, 3] > 0
-    assert rgba[7, 7, 3] == 0
-    assert rgba[5, 5, 3] == 0
+def test_shipped_labels_are_on_the_map():
+    for tank in load_tanks().values():
+        x, y = tank["label"]
+        assert 0 <= x < MAP.width and 0 <= y < MAP.height
 
 
 def test_plot_heatmap_rejects_unknown_tank():

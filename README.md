@@ -65,8 +65,8 @@ mask = build_mask(tanks, MAP.size)  # 2-D array: 0 = not a tank, i + 1 = list(ta
 
 - `data/map_blank.png`: the base map, with no labels.
 - `data/map_annotated.png`: the labeled reference map, with the life-support system legend.
-- `data/tanks.json`: one polygon per tank, `{"name": [[x, y], ...]}`, in `map_blank.png` pixel coordinates. To fix or add a tank, edit its polygon here. Pixel `(x, y)` in `map_annotated.png` is `(x - 60, y - 77)` in `map_blank.png`.
+- `data/tanks.json`: one entry per tank, `{"name": {"label": [x, y], "outline": [[x, y], ...]}}`, in `map_blank.png` pixel coordinates. To fix or add a tank, edit its outline here. To move a label, edit its `label` point. A label placed outside its tank is joined to the tank by a leader line. Pixel `(x, y)` in `map_annotated.png` is `(x - 60, y - 77)` in `map_blank.png`.
 
-Most outlines were traced by flood-filling the tank colors. These were drawn by hand and are approximate:
+Most outlines were traced by flood-filling the tank colors, then straightened and grown out to each tank's drawn border. These were drawn by hand and are approximate:
 - `8` and `9a` share one band on the map with no visible boundary. They are split across the middle of the band.
 - `Boreal Jewel 1`, `2` and `3` split their strip into equal thirds, numbered 1 to 3 from the end nearest 9c (top right) to the bottom left.
